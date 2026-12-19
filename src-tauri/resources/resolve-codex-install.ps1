@@ -41,6 +41,10 @@ function ConvertTo-CodexMeterInstall {
   if ($applications.Count -eq 0) {
     return @{ Reason = 'missing-application' }
   }
+  if ($applications.Count -gt 1) {
+    $primary = @($applications | Where-Object { $_.Id -ceq 'App' -and -not $_.Parameters })
+    if ($primary.Count -eq 1) { $applications = $primary }
+  }
   if ($applications.Count -ne 1) {
     return @{ Reason = 'ambiguous-application' }
   }
