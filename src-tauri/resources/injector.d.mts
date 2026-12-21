@@ -15,6 +15,7 @@ export interface QuotaWindow {
 export interface QuotaControlMessage {
   type: "quota";
   status: string;
+  weeklyBattery: boolean;
   shortWindow: QuotaWindow | null;
   weeklyWindow: QuotaWindow | null;
 }

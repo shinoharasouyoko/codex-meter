@@ -1,6 +1,6 @@
 (() => {
   const HOST_ID = "myco-meter-widget";
-  const VERSION = "0.4.15";
+  const VERSION = "0.4.16";
 
   const previous = window.__CODEX_METER_STATE__;
   if (typeof previous?.dispose === "function") {
@@ -450,7 +450,11 @@
   // --- Update ---
   function update() {
     if (disposed) return;
-    const percent = currentQuota.shortWindow?.percent;
+    const weekly = currentQuota.weeklyBattery === true;
+    const selected = weekly ? currentQuota.weeklyWindow : currentQuota.shortWindow;
+    shortLabel.textContent = weekly ? "本周" : "5小时";
+    for (const el of [separator, weeklyLabel, weeklyValue]) el.style.display = weekly ? "none" : "";
+    const percent = selected?.percent;
     const available = Number.isFinite(percent);
     if (available) {
       const normalized = clamp(Math.round(percent), 0, 100);
@@ -469,8 +473,8 @@
       battery.dataset.level = "unknown";
     }
 
-    const resetTime = available ? formatResetTime(currentQuota.shortWindow?.resetsAt) : "";
-    resetTimeEl.textContent = resetTime || "--:--";
+    const resetTime = weekly ? formatResetDate(selected?.resetsAt) : available ? formatResetTime(selected?.resetsAt) : "";
+    resetTimeEl.textContent = weekly ? (resetTime ? resetTime + "重置" : "重置日期未知") : resetTime || "--:--";
     const weeklyPercent = currentQuota.weeklyWindow?.percent;
     const weeklyAvailable = Number.isFinite(weeklyPercent);
     const normalizedWeekly = weeklyAvailable ? clamp(Math.round(weeklyPercent), 0, 100) : null;
@@ -508,6 +512,7 @@
     };
     currentQuota = {
       status: typeof payload?.status === "string" ? payload.status : "unavailable",
+      weeklyBattery: payload?.weeklyBattery === true,
       shortWindow: normalizeWindow(payload?.shortWindow),
       weeklyWindow: normalizeWindow(payload?.weeklyWindow),
     };

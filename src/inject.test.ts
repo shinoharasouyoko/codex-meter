@@ -7,6 +7,7 @@ interface InjectedState {
   timer?: unknown;
   setQuota: (quota: {
     status: string;
+    weeklyBattery?: boolean;
     shortWindow: { percent: number; resetsAt: string | null } | null;
     weeklyWindow: { percent: number; resetsAt: string | null } | null;
   }) => void;
@@ -25,6 +26,7 @@ describe("title-bar quota injection", () => {
   it("keeps both quota windows when parsing an injector update", () => {
     expect(parseControlLine('{"type":"quota","status":"ok","shortWindow":{"percent":49,"resetsAt":"2026-08-20T00:00:00Z"},"weeklyWindow":{"percent":83,"resetsAt":"2026-08-25T00:00:00Z"}}')).toEqual({
       type: "quota",
+      weeklyBattery: false,
       status: "ok",
       shortWindow: { percent: 49, resetsAt: "2026-08-20T00:00:00Z" },
       weeklyWindow: { percent: 83, resetsAt: "2026-08-25T00:00:00Z" },
@@ -91,6 +93,24 @@ describe("title-bar quota injection", () => {
     expect(labels.map((label) => label.textContent)).toEqual(["5小时", "本周"]);
     expect(weeklyValue?.textContent).toBe("83%");
     expect(weeklyValue?.title).toBe("重置日期：8月25日");
+
+    const weekly = parseControlLine(JSON.stringify({
+      type: "quota", status: "ok", weeklyBattery: true,
+      shortWindow: { percent: 12, resetsAt: "2026-12-21T14:00:00" },
+      weeklyWindow: { percent: 98, resetsAt: "2026-12-27T00:00:00" },
+    }));
+    if (weekly?.type !== "quota") throw new Error("Expected quota");
+    state.setQuota(weekly);
+    expect(text?.textContent).toBe("98");
+    expect(labels[0].textContent).toBe("本周");
+    expect(resetTime?.textContent).toBe("12月27日重置");
+    expect(weeklyValue?.style.display).toBe("none");
+    state.setQuota({ ...weekly, shortWindow: null });
+    expect(fill?.style.width).toBe("98%");
+    state.setQuota({ ...weekly, weeklyBattery: false });
+    expect(text?.textContent).toBe("12");
+    expect(labels[0].textContent).toBe("5小时");
+    expect(weeklyValue?.style.display).toBe("");
 
     state.setFontColor("#aBc123");
     expect(state.getFontColor()).toBe("#ABC123");

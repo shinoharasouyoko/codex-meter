@@ -1,18 +1,28 @@
 # MyCoMeter
 
-MyCoMeter 是一个 Windows 托盘工具。它在本机将额度和天气组件显示到 Codex Desktop 顶端，直接复用已登录的 Codex 会话。
+MyCoMeter 在 Windows 版 Codex Desktop 顶部显示剩余额度、重置时间和本地天气。它复用已登录的 Codex 会话，自动按会员类型切换显示方式，无需手动设置。
 
-当前发布版本：[v0.4.12](https://github.com/shinoharasouyoko/codex-meter/releases/tag/v0.4.12)
+**Plus** 的电量条显示 5 小时剩余额度，右侧另列本周余额。**Pro 和 Pro Lite** 的电量条直接显示本周剩余额度，旁边标明重置日期。
+
+[下载最新版](https://github.com/shinoharasouyoko/codex-meter/releases/latest) · [v0.4.16 更新说明](https://github.com/shinoharasouyoko/codex-meter/releases/tag/v0.4.16)
 
 ## 界面预览
 
-![MyCoMeter 顶端组件，显示五小时和本周额度、当前天气、一小时后天气及明日天气](docs/images/mycometer-0.4.9-topbar.png)
+**Pro / Pro Lite**
 
-上图来自 v0.4.9 的实际运行界面。组件显示五小时和本周额度，右侧依次显示当前、一小时后与明日天气。
+![Pro 顶栏，电量条显示本周剩余 98%，12 月 27 日重置，右侧为天气预报](docs/images/mycometer-pro.png)
+
+图中本周额度还剩 98%，将于 12 月 27 日重置。重置日期按电脑本地时间显示。
+
+**Plus**
+
+![Plus 顶栏，显示 5 小时剩余额度、重置时间和本周剩余额度](docs/images/mycometer-0.4.9-topbar.png)
+
+Plus 保留原有布局。两种布局右侧都显示当前、1 小时后和明天的天气。
 
 ## 快速开始
 
-1. 前往 [Releases](https://github.com/shinoharasouyoko/codex-meter/releases) 下载最新的 `MyCoMeter_*_x64-setup.exe`。
+1. 前往 [Releases](https://github.com/shinoharasouyoko/codex-meter/releases) 下载适合你的 Windows 安装包。
 2. 运行安装包。推荐使用“含运行环境”版本，无需另装 Node.js。
 3. 打开并登录 Codex Desktop。MyCoMeter 会在后台启动，并自动连接本机 Codex。
 4. 查看 Codex 顶端。首次连接完成后会显示额度与天气组件。
@@ -32,7 +42,7 @@ MyCoMeter 是一个 Windows 托盘工具。它在本机将额度和天气组件�
 - 在 Codex 标题栏“帮助”菜单后显示剩余额度与重置日期。
 - 展示真实额度数据，不包含 Mock 数据或随机刷新逻辑。
 - 在额度右侧显示当前和一小时后的本地天气，包括天气 Emoji、中文天气说明与温度。
-- 优先展示周额度；接口未提供周额度时回退到短周期额度。
+- 按会员类型切换电量条，Pro 和 Pro Lite 显示周额度及重置日期，Plus 同时显示两个周期。
 - 额度低于 50% 显示黄色，低于 20% 显示红色，其余显示绿色。
 - 后台每 10 秒刷新额度，每 30 分钟刷新天气；托盘菜单支持立即刷新、重启 Codex、开机启动和退出。
 - 如果手动关闭并重新打开 Codex 后额度条失效，可右键托盘选择“重启 Codex”。确认后 MyCoMeter 会关闭当前 Codex、以 CDP 模式重新打开，并自动恢复额度组件；无需重启 MyCoMeter。

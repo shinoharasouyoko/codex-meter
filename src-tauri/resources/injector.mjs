@@ -365,6 +365,7 @@ export function parseControlLine(line) {
   return {
     type: "quota",
     status: typeof message.status === "string" ? message.status : "unavailable",
+    weeklyBattery: message.weeklyBattery === true,
     shortWindow: parseQuotaWindow(message.shortWindow),
     weeklyWindow: parseQuotaWindow(message.weeklyWindow),
   };

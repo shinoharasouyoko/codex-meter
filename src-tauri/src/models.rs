@@ -48,6 +48,7 @@ pub struct InjectorQuotaUpdate {
     #[serde(rename = "type")]
     pub message_type: &'static str,
     pub status: String,
+    pub weekly_battery: bool,
     pub short_window: Option<InjectorQuotaWindow>,
     pub weekly_window: Option<InjectorQuotaWindow>,
 }
@@ -64,6 +65,7 @@ impl From<&ProviderSnapshot> for InjectorQuotaUpdate {
         Self {
             message_type: "quota",
             status: snapshot.status.clone(),
+            weekly_battery: matches!(snapshot.plan.as_deref(), Some("PRO" | "PROLITE" | "PRO_LITE")),
             short_window: snapshot
                 .short_window
                 .as_ref()
@@ -186,6 +188,7 @@ mod tests {
         };
 
         let update = InjectorQuotaUpdate::from(&snapshot);
+        assert!(update.weekly_battery);
         assert_eq!(
             update.short_window.as_ref().map(|window| window.percent),
             Some(91)
@@ -211,12 +214,24 @@ mod tests {
     }
 
     #[test]
+    fn selects_weekly_battery_for_pro_plans_only() {
+        let mut snapshot = ProviderSnapshot::failure("unavailable", "missing");
+        for (plan, expected) in [("PROLITE", true), ("PRO", true), ("PLUS", false)] {
+            snapshot.plan = Some(plan.into());
+            let update = InjectorQuotaUpdate::from(&snapshot);
+            let value = serde_json::to_value(update).unwrap();
+            assert_eq!(value["weeklyBattery"], expected);
+        }
+    }
+
+    #[test]
     fn injector_update_allows_a_missing_weekly_window() {
         let mut snapshot = ProviderSnapshot::failure("unavailable", "missing");
         snapshot.status = "ok".into();
         snapshot.short_window = Some(window(42.6, "2026-08-20T00:00:00Z", 18_000));
 
         let update = InjectorQuotaUpdate::from(&snapshot);
+        assert!(!update.weekly_battery);
         assert_eq!(
             update.short_window.as_ref().map(|window| window.percent),
             Some(43)
