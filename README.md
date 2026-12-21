@@ -4,7 +4,7 @@ MyCoMeter 在 Windows 版 Codex Desktop 顶部显示剩余额度、重置时间�
 
 **Plus** 的电量条显示 5 小时剩余额度，右侧另列本周余额。**Pro 和 Pro Lite** 的电量条直接显示本周剩余额度，旁边标明重置日期。
 
-[下载最新版](https://github.com/shinoharasouyoko/codex-meter/releases/latest) · [v0.4.16 更新说明](https://github.com/shinoharasouyoko/codex-meter/releases/tag/v0.4.16)
+[下载最新版](https://github.com/shinoharasouyoko/codex-meter/releases/tag/v0.4.16) · [v0.4.16 更新说明](https://github.com/shinoharasouyoko/codex-meter/releases/tag/v0.4.16)
 
 ## 界面预览
 
